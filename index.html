@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#012169">
+<title>Chachaman Liverpool</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--navy:#012169;--red:#C8102E;--white:#fff;--paper:#f5f6fa;--ink:#14183a;--muted:#5b6080;--line:#dde1ee;--display:"Poppins",system-ui,sans-serif;--body:"Open Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--body);padding-top:env(safe-area-inset-top,0)}
+header{background:var(--navy);color:#fff;padding:20px 18px 24px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--navy) 0 33%,#fff 33% 66%,var(--red) 66%)}
+header img{display:block;width:210px;max-width:70%;height:auto;background:#fff;border-radius:14px;padding:6px 8px;margin:0 0 10px}
+.kicker{font:600 12px var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+h1{font:800 26px/1.15 var(--display);margin:4px 0}
+.sub{margin:0;opacity:.9}
+.count{margin-top:12px;display:inline-block;background:var(--red);padding:8px 14px;border-radius:999px;font:700 14px var(--display)}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+section{display:none}section.on{display:block}
+h2{font:700 20px var(--display);color:var(--navy);margin:18px 0 10px}
+h3{font:700 16px var(--display);margin:0 0 4px;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.card.red{border-left-color:var(--red)}
+.tag{display:inline-block;font:700 11px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin:2px 6px 0 0;background:#e8ecf8;color:var(--navy)}
+.tag.red{background:#fbe6ea;color:var(--red)}.tag.ok{background:#e6f4ea;color:#1d6b35}
+.muted{color:var(--muted);font-size:14px;margin:4px 0}
+.risk{background:#fff4f5;border:1px solid #f3c3ca;color:#7a0e1e;border-radius:12px;padding:12px 14px;margin:12px 0}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+a{color:var(--navy)}
+.btn{display:inline-block;margin:6px 8px 0 0;padding:8px 12px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font:600 13px var(--body)}
+.btn.line{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+label.f{display:block;font:600 13px var(--body);color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:15px var(--body);background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary{margin-top:12px;background:var(--red);color:#fff;border:0;padding:11px 16px;border-radius:10px;font:700 14px var(--display);cursor:pointer;width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check input{width:auto;margin-top:5px}.check.done span{text-decoration:line-through;color:var(--muted)}
+.totals{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.totals div{flex:1 1 140px;background:var(--navy);color:#fff;border-radius:12px;padding:12px}
+.totals small{opacity:.85;display:block}.totals strong{font:700 20px var(--display)}
+.exp{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exp button{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer}
+#map{height:calc(100vh - 330px);min-height:340px;border-radius:14px;border:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--navy);font:600 13px var(--body);padding:6px 12px;border-radius:999px}
+.chips button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#install{display:none;background:#e8ecf8;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0));box-shadow:0 -4px 14px rgba(1,33,105,.08)}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--muted);font:600 10.5px var(--body);padding:6px 2px;border-radius:12px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--navy);background:#e8ecf8}
+nav svg{width:22px;height:22px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Chachaman Liverpool">
+  <div class="kicker">5 al 8 de diciembre de 2026</div>
+  <h1>Liverpool Navidad</h1>
+  <p class="sub">Manolo, la Charrita y Einar</p>
+  <div class="count" id="count">…</div>
+</header>
+<main>
+
+<section id="inicio" class="on">
+  <div id="install"></div>
+  <div class="risk"><b>Riesgos a resolver</b>
+    <ul>
+      <li><b>Anfield, lunes 7 a las 10:45:</b> pendiente de comprar las entradas en taquilla. Conviene confirmar antes que hay hueco, porque el tour suele reservarse online.</li>
+      <li><b>Domingo 6:</b> juega el Everton (14:00). Visita el World Museum por la mañana.</li>
+      <li><b>Martes 8:</b> vuelo de vuelta a las 10:05. Hay que salir muy temprano del apartamento.</li>
+    </ul></div>
+  <h2>Checklist</h2><div class="card" id="checks"></div>
+  <h2>Los 4 días</h2>
+  <div class="card"><span class="tag">Sáb 5</span> Llegada, apartamento y mercado de Navidad</div>
+  <div class="card"><span class="tag">Dom 6</span> World Museum por la mañana y partido del Everton</div>
+  <div class="card red"><span class="tag red">Lun 7</span> 10:45 visita a Anfield</div>
+  <div class="card"><span class="tag">Mar 8</span> Check-out y vuelo de vuelta a las 10:05</div>
+</section>
+
+<section id="dias">
+  <h2>Sábado 5 · Llegada</h2>
+  <div class="card"><h3>Vuelo Lanzarote → Liverpool</h3><p class="muted">Ryanair. Hora de salida en tu billete.</p></div>
+  <div class="card"><h3>Apartamento en Fleet Street</h3><p class="muted">Deja las maletas y sal a pasear.</p></div>
+  <div class="card"><h3>Mercado de Navidad, St George's Plateau</h3><p class="muted">Puestos de madera, comida y atracciones. Primera tarde.</p><span class="tag">Con niños</span></div>
+  <h2>Domingo 6 · Museo y fútbol</h2>
+  <div class="card"><h3>World Museum</h3><p class="muted">Gratis. Habitualmente martes a domingo, 10:00–17:00 (confirmar). Momias, dinosaurios, acuario y planetario.</p><span class="tag ok">Gratis</span><span class="tag">Mañana</span></div>
+  <div class="card red"><h3>Everton · 14:00</h3><p class="muted">Comprueba entrada y acceso a Goodison Park.</p><span class="tag red">Hora fija</span></div>
+  <h2>Lunes 7 · Anfield</h2>
+  <div class="card red"><h3>10:45 · Visita al estadio de Anfield</h3><p class="muted">2 adultos y 1 niño menor de 16.</p><span class="tag red">Pendiente: comprar en taquilla</span></div>
+  <div class="card"><h3>Tarde libre</h3><p class="muted">Ropewalks y Bold Street. Los museos suelen cerrar los lunes.</p></div>
+  <h2>Martes 8 · Vuelta</h2>
+  <div class="card"><h3>Check-out temprano y vuelo a las 10:05</h3><p class="muted">Llega al aeropuerto con tiempo de sobra.</p><span class="tag red">Hora fija</span></div>
+</section>
+
+<section id="reservas">
+  <h2>Vuelos y alojamiento</h2>
+  <div class="card"><h3>Ryanair · Lanzarote → Liverpool</h3><p class="muted">Vuelo FR6575 · 98,96 €</p></div>
+  <div class="card"><h3>Jet2 · Liverpool → Lanzarote</h3><p class="muted">Vuelo LS3263 · 141 £ · martes 8 a las 10:05</p></div>
+  <div class="card"><h3>Apartamento · Fleet Street</h3><p class="muted">5 al 8 de diciembre · 279,49 £</p></div>
+  <h2>Entradas</h2>
+  <div class="card red"><h3>Anfield · lunes 7 a las 10:45</h3><p class="muted">Pendiente: comprar las entradas en taquilla. Confirmar antes que hay hueco.</p><span class="tag red">Pendiente</span></div>
+  <div class="card"><h3>Web oficial del club</h3><a class="btn line" href="https://www.liverpoolfc.com/" target="_blank" rel="noopener">Liverpool FC</a></div>
+</section>
+
+<section id="comer">
+  <h2>Comer y beber barato y local</h2>
+  <p class="muted">Ideas sin comprobar. Revisa horarios y precios antes de ir.</p>
+  <div class="card"><h3>Baltic Market</h3><p class="muted">Mercado de comida independiente en Baltic Triangle.</p><span class="tag">Local</span><span class="tag">Económico</span></div>
+  <div class="card"><h3>Bold Street</h3><p class="muted">Cafés y bares independientes, buena para merendar.</p><span class="tag">Local</span></div>
+  <div class="card"><h3>Ropewalks</h3><p class="muted">Pubs con cerveza artesana.</p><span class="tag">Cerveza artesana</span></div>
+  <div class="card"><h3>Desayuno en el apartamento</h3><p class="muted">Compra pan, fruta y bebidas en un supermercado y ahorra.</p><span class="tag ok">Ahorro</span></div>
+</section>
+
+<section id="navidad">
+  <h2>Mercados y experiencias</h2>
+  <div class="card"><h3>Liverpool Christmas Market · St George's Plateau</h3><p class="muted">Puestos de madera, comida y atracciones. Las fuentes dan fechas distintas (hasta el 24 de dic o el 3 de ene). Confirmar.</p><span class="tag">Entrada libre</span></div>
+  <div class="card"><h3>Skate St George's</h3><p class="muted">Pista de hielo junto al mercado. De pago.</p><span class="tag">De pago</span></div>
+  <div class="card"><h3>Christmas Wonderland · Pier Head</h3><p class="muted">Pista cubierta y atracciones. Fechas por confirmar.</p><span class="tag">Por confirmar</span></div>
+  <div class="card"><h3>Mercadillos pop-up</h3><p class="muted">Basnett Street y Cunard Building en fechas concretas. Por confirmar.</p></div>
+  <h2>Para Einar (11 años)</h2>
+  <div class="card"><h3>World Museum</h3><p class="muted">Dinosaurios, momias, acuario, insectos y planetario.</p><span class="tag ok">Gratis</span></div>
+  <div class="card"><h3>Anfield</h3><p class="muted">Vestuarios, túnel de jugadores y museo.</p></div>
+</section>
+
+<section id="gastos">
+  <h2>Cuenta de gastos</h2>
+  <p class="muted">Se guarda solo en este dispositivo.</p>
+  <div class="totals"><div><small>Total en £</small><strong id="tg">0,00 £</strong></div><div><small>Total en €</small><strong id="te">0,00 €</strong></div></div>
+  <div class="card">
+    <div class="row"><div><label class="f" for="gc">Concepto</label><input id="gc" placeholder="Ej.: Desayuno"></div><div><label class="f" for="gi">Importe</label><input id="gi" type="number" step="0.01" min="0"></div></div>
+    <div class="row"><div><label class="f" for="gm">Moneda</label><select id="gm"><option value="£">£ libras</option><option value="€">€ euros</option></select></div><div><label class="f" for="gq">Quién paga</label><select id="gq"><option>Manolo</option><option>La Charrita</option><option>Einar</option><option>Todos</option></select></div></div>
+    <button class="primary" id="ga">Añadir gasto</button>
+  </div>
+  <div class="card" id="gl"></div>
+</section>
+
+<section id="mapa">
+  <h2>Mapa</h2>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <p class="muted">Ubicaciones aproximadas. Toca un marcador para ver detalles y cómo llegar.</p>
+</section>
+
+<footer>Revisa horarios y precios antes de cada visita.</footer>
+</main>
+
+<nav>
+  <button aria-selected="true" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Inicio</button>
+  <button aria-selected="false" data-tab="dias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Días</button>
+  <button aria-selected="false" data-tab="reservas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 2"/></svg>Reservas</button>
+  <button aria-selected="false" data-tab="comer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M5 4h11"/></svg>Comer</button>
+  <button aria-selected="false" data-tab="navidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.5 9 21 9.5 16 13.5 17.5 20 12 16.5 6.5 20 8 13.5 3 9.5 9.5 9"/></svg>Navidad</button>
+  <button aria-selected="false" data-tab="gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2.5"/></svg>Gastos</button>
+  <button aria-selected="false" data-tab="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  var T=new Date("2026-12-05T00:00:00Z").getTime(),ce=document.getElementById("count");
+  function tick(){var d=T-Date.now();if(d<=0){ce.textContent="¡Estamos en Liverpool!";return}ce.textContent="Faltan "+Math.floor(d/864e5)+" días y "+Math.floor(d%864e5/36e5)+" horas"}
+  tick();setInterval(tick,6e4);
+
+  var map=null;
+  function show(t){
+    document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false")});
+    document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
+    window.scrollTo(0,0);
+    if(t==="mapa"){initMap();setTimeout(function(){map&&map.invalidateSize()},150)}
+    try{history.replaceState(null,"","#"+t)}catch(e){}
+  }
+  document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab)})});
+  var h=location.hash.slice(1);if(["dias","reservas","comer","navidad","gastos","mapa"].indexOf(h)>-1)show(h);
+
+  var CH=["Ryanair: comprobar horas de ida y de vuelta (Jet2)","Anfield: comprar en taquilla, lunes 7 a las 10:45","Comprobar horarios del World Museum y del mercado de Navidad","Confirmar entrada del Everton del domingo 6 (14:00)","Salida del apartamento el martes 8 temprano (vuelo 10:05)"];
+  var st=load("lnv-checks",{}),box=document.getElementById("checks");
+  CH.forEach(function(c,i){var r=document.createElement("label");r.className="check"+(st[i]?" done":"");r.innerHTML='<input type="checkbox"'+(st[i]?" checked":"")+'><span></span>';r.querySelector("span").textContent=c;
+    r.querySelector("input").addEventListener("change",function(e){st[i]=e.target.checked;save("lnv-checks",st);r.classList.toggle("done",e.target.checked)});box.appendChild(r)});
+
+  var g=load("lnv-gastos",[]);function fm(n){return n.toFixed(2).replace(".",",")}
+  function rg(){var a=0,b=0;g.forEach(function(x){if(x.m==="£")a+=x.i;else b+=x.i});
+    document.getElementById("tg").textContent=fm(a)+" £";document.getElementById("te").textContent=fm(b)+" €";
+    var l=document.getElementById("gl");l.innerHTML=g.length?"":'<p class="muted">Aún no hay gastos.</p>';
+    g.forEach(function(x,i){var e=document.createElement("div");e.className="exp";var s=document.createElement("span"),t=document.createElement("span"),d=document.createElement("button");
+      s.textContent=x.c+" · "+x.q;t.textContent=fm(x.i)+" "+x.m+" ";d.textContent="Borrar";d.addEventListener("click",function(){g.splice(i,1);save("lnv-gastos",g);rg()});t.appendChild(d);e.appendChild(s);e.appendChild(t);l.appendChild(e)})}
+  document.getElementById("ga").addEventListener("click",function(){var c=document.getElementById("gc").value.trim(),i=parseFloat(document.getElementById("gi").value);if(!c||!(i>=0))return;
+    g.push({c:c,i:i,m:document.getElementById("gm").value,q:document.getElementById("gq").value});save("lnv-gastos",g);document.getElementById("gc").value="";document.getElementById("gi").value="";rg()});
+  rg();
+
+  var P=[
+   ["Apartamento (Fleet Street)","Alojamiento. Ubicación aproximada.",53.4062,-2.9790,"base"],
+   ["Anfield · lunes 7, 10:45","Pendiente: comprar en taquilla.",53.4308,-2.9608,"fut"],
+   ["Goodison Park · domingo 6, 14:00","Partido del Everton.",53.4388,-2.9664,"fut"],
+   ["World Museum","Gratis. Domingo por la mañana.",53.4081,-2.9785,"ver"],
+   ["Mercado de Navidad (St George's)","Puestos, comida y atracciones.",53.4065,-2.9800,"nav"],
+   ["Skate St George's","Pista de hielo. De pago.",53.4062,-2.9810,"nav"],
+   ["Christmas Wonderland (Pier Head)","Pista cubierta y atracciones.",53.4045,-2.9975,"nav"],
+   ["Baltic Market","Comida local económica.",53.4001,-2.9860,"com"],
+   ["Bold Street","Cafés y bares independientes.",53.4017,-2.9807,"com"],
+   ["Ropewalks","Pubs con cerveza artesana.",53.4030,-2.9830,"com"],
+   ["Aeropuerto John Lennon","Vuelo de vuelta martes 8, 10:05.",53.3336,-2.8497,"base"]
+  ];
+  var COL={base:"#012169",fut:"#C8102E",ver:"#1d6b35",nav:"#b8860b",com:"#7a3e9d"};
+  var CAT=[["all","Todo"],["fut","Fútbol"],["ver","Museos"],["nav","Navidad"],["com","Comer"],["base","Base"]];
+  var layer=null;
+  function draw(f){layer.clearLayers();P.forEach(function(p){if(f!=="all"&&p[4]!==f)return;
+    var ic=L.divIcon({className:"",html:'<div class="pin" style="background:'+COL[p[4]]+'"></div>',iconSize:[26,26],iconAnchor:[13,26]});
+    var m=L.marker([p[2],p[3]],{icon:ic}).addTo(layer);var d=document.createElement("div"),b=document.createElement("b"),q=document.createElement("div"),a=document.createElement("a");
+    b.textContent=p[0];q.textContent=p[1];a.href="https://www.google.com/maps/dir/?api=1&destination="+p[2]+","+p[3];a.target="_blank";a.rel="noopener";a.textContent="Cómo llegar";d.appendChild(b);d.appendChild(q);d.appendChild(a);m.bindPopup(d)})}
+  function initMap(){
+    if(map)return;if(typeof L==="undefined"){document.getElementById("map").innerHTML='<p class="muted" style="padding:16px">No se pudo cargar el mapa. Comprueba la conexión.</p>';return}
+    map=L.map("map").setView([53.4084,-2.9916],13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    layer=L.layerGroup().addTo(map);draw("all");
+    var c=document.getElementById("chips");CAT.forEach(function(k,i){var b=document.createElement("button");b.textContent=k[1];if(!i)b.className="on";
+      b.addEventListener("click",function(){c.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");draw(k[0])});c.appendChild(b)});
+  }
+
+  var ins=document.getElementById("install");
+  var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(!sa){ins.style.display="block";ins.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"En iPhone: abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».":"En Android: menú ⋮ de Chrome y «Instalar aplicación» o «Añadir a pantalla de inicio»."}
+})();
+</script>
+</body>
+</html>
