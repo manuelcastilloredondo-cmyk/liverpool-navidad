@@ -57,6 +57,22 @@ nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:cen
 nav button[aria-selected=true]{color:var(--navy);background:#e8ecf8}
 nav svg{width:22px;height:22px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
+.prog{background:var(--navy);color:var(--white);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.prog strong{font:700 20px var(--display)}
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.lug{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.lug.ok{border-left-color:#1d6b35;background:#f3faf5}
+.lug .ph{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:8px 0 0;display:block;cursor:pointer}
+.lug .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.lug .cam{display:inline-block;background:var(--red);color:#fff;font:700 14px var(--display);padding:11px 16px;border-radius:10px;cursor:pointer}
+.lug .cam input{display:none}
+.lug .tg{display:flex;align-items:center;gap:8px;font:700 14px var(--display);color:var(--navy);cursor:pointer;padding:8px 4px}
+.lug .tg input{width:24px;height:24px;margin:0}
+.lug .del{border:0;background:none;color:var(--red);font:700 13px var(--body);cursor:pointer;padding:8px}
+.vis{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+.vis img{max-width:100%;max-height:100%;border-radius:8px}
+.win{background:#e6f4ea;border:1px solid #9fd0ae;color:#14532b;border-radius:12px;padding:12px 14px;margin:0 0 12px;font:700 15px var(--display);text-align:center}
 </style>
 </head>
 <body>
@@ -100,6 +116,16 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
   <div class="card"><h3>Tarde libre</h3><p class="muted">Ropewalks y Bold Street. Los museos suelen cerrar los lunes.</p></div>
   <h2>Martes 8 · Vuelta</h2>
   <div class="card red"><h3>Vuelo Jet2 LS3263 · sale a las 10:05</h3><p class="muted">Liverpool → Lanzarote. Llega a las 14:35, hora de Canarias.</p><span class="tag red">Hora fija</span></div><div class="card"><h3>Del apartamento al aeropuerto</h3><p class="muted">La salida del apartamento es entre las 06:00 y las 10:00. Para llegar con 2 horas de margen, salid hacia las 06:30–07:00.</p><ul><li><b>Bus 500:</b> funciona desde las 04:00. Mirad el primer horario la noche anterior.</li><li><b>Bus 86A:</b> el primero sale del centro a las 04:13 y llega al aeropuerto a las 04:57.</li><li><b>Taxi:</b> la opción más tranquila a esas horas.</li></ul><a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Fleet+Street+Liverpool&destination=Liverpool+John+Lennon+Airport&travelmode=transit" target="_blank" rel="noopener">Cómo llegar (transporte público)</a></div>
+</section>
+
+<!-- MISIÓN -->
+<section id="mision">
+  <h2>Misión: la caza del vinilo perdido</h2>
+  <p class="muted">Los lugares del juego. Haz una foto en cada uno y se marca solo. También puedes marcarlo a mano.</p>
+  <div class="prog"><strong id="m-count">0 de 8 lugares</strong><div class="bar"><i id="m-bar"></i></div></div>
+  <div id="m-win"></div>
+  <div id="m-list"></div>
+  <p class="muted">Las fotos se guardan solo en este dispositivo y no se envían a ningún sitio.</p>
 </section>
 
 <section id="reservas">
@@ -177,6 +203,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
 <nav>
   <button aria-selected="true" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Inicio</button>
   <button aria-selected="false" data-tab="dias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Días</button>
+  <button aria-selected="false" data-tab="mision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Misión</button>
   <button aria-selected="false" data-tab="reservas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 2"/></svg>Reservas</button>
   <button aria-selected="false" data-tab="comer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M5 4h11"/></svg>Comer</button>
   <button aria-selected="false" data-tab="navidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.5 9 21 9.5 16 13.5 17.5 20 12 16.5 6.5 20 8 13.5 3 9.5 9.5 9"/></svg>Navidad</button>
@@ -202,7 +229,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
     try{history.replaceState(null,"","#"+t)}catch(e){}
   }
   document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab)})});
-  var h=location.hash.slice(1);if(["dias","reservas","comer","navidad","gastos","mapa"].indexOf(h)>-1)show(h);
+  var h=location.hash.slice(1);if(["dias","mision","reservas","comer","navidad","gastos","mapa"].indexOf(h)>-1)show(h);
 
   var CH=["Ryanair: comprobar horas de ida y de vuelta (Jet2)","Anfield: comprar en taquilla, lunes 7 a las 10:45","Comprobar horarios del World Museum y del mercado de Navidad","Confirmar entrada del Everton del domingo 6 (14:00)","Salida del apartamento el martes 8 temprano (vuelo 10:05)"];
   var st=load("lnv-checks",{}),box=document.getElementById("checks");
@@ -253,6 +280,53 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0}
   var ins=document.getElementById("install");
   var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   if(!sa){ins.style.display="block";ins.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"En iPhone: abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».":"En Android: menú ⋮ de Chrome y «Instalar aplicación» o «Añadir a pantalla de inicio»."}
+  var LUGARES = [
+    {id:"cavern", n:"Cavern Club · Mathew Street", d:"Donde tocaban los Beatles. Abrió en 1957."},
+    {id:"penny", n:"Penny Lane", d:"La calle de la canción de los Beatles de 1967."},
+    {id:"george", n:"St George's Hall", d:"Palacio neoclásico frente a la estación de Lime Street."},
+    {id:"liver", n:"Royal Liver Building", d:"El edificio de los dos pájaros: Bella y Bertie."},
+    {id:"pier", n:"Pier Head", d:"El paseo del río Mersey, junto al Liver Building."},
+    {id:"albert", n:"Albert Dock", d:"Antiguos muelles de ladrillo junto al Mersey."},
+    {id:"anfield", n:"Anfield", d:"Estadio del Liverpool FC."},
+    {id:"goodison", n:"Goodison Park", d:"Estadio del Everton, al otro lado de Stanley Park."}
+  ];
+  var mDone = load("lvc-mision", {}), fotos = {}, mem = {};
+  function dbOpen(cb){ try { var r = indexedDB.open("lvc-fotos", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("f"); }; r.onsuccess = function(){ cb(r.result); }; r.onerror = function(){ cb(null); }; } catch(e){ cb(null); } }
+  function dbPut(k, v, cb){ fotos[k] = v; dbOpen(function(db){ if (!db) { mem[k] = v; return cb && cb(); } try { var t = db.transaction("f", "readwrite"); t.objectStore("f").put(v, k); t.oncomplete = function(){ cb && cb(); }; t.onerror = function(){ mem[k] = v; cb && cb(); }; } catch(e){ mem[k] = v; cb && cb(); } }); }
+  function dbDel(k, cb){ delete fotos[k]; delete mem[k]; dbOpen(function(db){ if (!db) return cb && cb(); try { var t = db.transaction("f", "readwrite"); t.objectStore("f").delete(k); t.oncomplete = function(){ cb && cb(); }; } catch(e){ cb && cb(); } }); }
+  function dbAll(cb){ dbOpen(function(db){ if (!db) return cb(); try { var t = db.transaction("f", "readonly"), s = t.objectStore("f"), q = s.openCursor(); q.onsuccess = function(){ var c = q.result; if (c) { fotos[c.key] = c.value; c.continue(); } else cb(); }; q.onerror = function(){ cb(); }; } catch(e){ cb(); } }); }
+  function shrink(file, cb){ var img = new Image(), u = URL.createObjectURL(file); img.onload = function(){ var s = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); cb(c.toDataURL("image/jpeg", 0.72)); }; img.onerror = function(){ cb(null); }; img.src = u; }
+  function renderMision(){
+    var n = LUGARES.filter(function(l){ return mDone[l.id]; }).length;
+    document.getElementById("m-count").textContent = n + " de " + LUGARES.length + " lugares";
+    document.getElementById("m-bar").style.width = (n / LUGARES.length * 100) + "%";
+    document.getElementById("m-win").innerHTML = n === LUGARES.length ? '<div class="win">¡Todos los lugares visitados! Caso cerrado, detectives.</div>' : "";
+    var box = document.getElementById("m-list"); box.innerHTML = "";
+    LUGARES.forEach(function(l){
+      var el = document.createElement("div"); el.className = "lug" + (mDone[l.id] ? " ok" : "");
+      el.innerHTML = '<h3></h3><div class="muted"></div><div class="acts"><label class="cam"><input type="file" accept="image/*" capture="environment"><span></span></label><label class="tg"><input type="checkbox"> Visitado</label></div>';
+      el.querySelector("h3").textContent = l.n; el.querySelector(".muted").textContent = l.d;
+      var inp = el.querySelector(".cam input"), tg = el.querySelector(".tg input");
+      el.querySelector(".cam span").textContent = fotos[l.id] ? "Cambiar foto" : "Hacer foto";
+      tg.checked = !!mDone[l.id];
+      tg.addEventListener("change", function(){ mDone[l.id] = tg.checked; save("lvc-mision", mDone); renderMision(); });
+      inp.addEventListener("change", function(){
+        var f = inp.files && inp.files[0]; if (!f) return;
+        shrink(f, function(data){ if (!data) return; dbPut(l.id, data, function(){ mDone[l.id] = true; save("lvc-mision", mDone); renderMision(); }); });
+      });
+      if (fotos[l.id]) {
+        var im = document.createElement("img"); im.className = "ph"; im.alt = "Foto en " + l.n; im.src = fotos[l.id];
+        im.addEventListener("click", function(){ var v = document.createElement("div"); v.className = "vis"; v.innerHTML = '<img alt="">'; v.firstChild.src = fotos[l.id]; v.addEventListener("click", function(){ v.remove(); }); document.body.appendChild(v); });
+        el.insertBefore(im, el.querySelector(".acts"));
+        var d = document.createElement("button"); d.className = "del"; d.textContent = "Quitar foto";
+        d.addEventListener("click", function(){ dbDel(l.id); renderMision(); });
+        el.querySelector(".acts").appendChild(d);
+      }
+      box.appendChild(el);
+    });
+  }
+  renderMision(); dbAll(renderMision);
+
 })();
 </script>
 </body>
